@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Securities · GLWebApp{% endblock %}
+{% block content %}
+<h1>Securities</h1>
+<form method="post" enctype="multipart/form-data" style="margin:.5rem 0 1rem 0;">
+  <input type="file" name="sec_csv" accept=".csv">
+  <button type="submit">Import CSV</button>
+</form>
+<section class="panel">
+  <h2 style="margin:.25rem 0 .75rem 0;font-size:1rem">Registry</h2>
+  {% if rows %}
+  <table>
+    <thead><tr><th>Borrower</th><th>Facility</th><th>Ticker</th><th>Currency</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr><td>{{ r["Borrower"] }}</td><td>{{ r["Facility"] }}</td><td>{{ r["Ticker"] }}</td><td>{{ r["Currency"] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="color:#6b7280">No entries yet. Import a CSV to start.</div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+flask
+pandas
+xlsxwriter
+pdfplumber
+pyodbc
+pytest
+black
+ruff
+pyyaml
+openai>=1.30.0

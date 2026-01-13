@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Journal Entry Log</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+    <h2 class="mb-4">Journal Entry Log</h2>
+
+    <!-- Results Table with Header Filters -->
+    <form method="GET">
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>
+                        <select name="postedby_filter" class="form-select form-select-sm">
+                            <option value="">Posted By</option>
+                            {% for user in postedby_options %}
+                                <option value="{{ user }}" {% if request.args.get('postedby_filter') == user %}selected{% endif %}>{{ user }}</option>
+                            {% endfor %}
+                        </select>
+                    </th>
+                    <th>
+                        <select name="fund_filter" class="form-select form-select-sm">
+                            <option value="">Fund</option>
+                            {% for fund in fund_options %}
+                                <option value="{{ fund }}" {% if request.args.get('fund_filter') == fund %}selected{% endif %}>{{ fund }}</option>
+                            {% endfor %}
+                        </select>
+                    </th>
+                    <th>
+                        <select name="period_filter" class="form-select form-select-sm">
+                            <option value="">Period</option>
+                            {% for period in period_options %}
+                                <option value="{{ period }}" {% if request.args.get('period_filter') == period %}selected{% endif %}>{{ period }}</option>
+                            {% endfor %}
+                        </select>
+                    </th>
+                    <th colspan="4">
+                        <button type="submit" class="btn btn-sm btn-primary">Apply Filters</button>
+                        <a href="{{ url_for('journal_log_export', postedby_filter=request.args.get('postedby_filter', ''), fund_filter=request.args.get('fund_filter', ''), period_filter=request.args.get('period_filter', '')) }}" class="btn btn-sm btn-outline-success ms-2">Export to Excel</a>
+                    </th>
+                </tr>
+                <tr>
+                    <th>Posted By</th>
+                    <th>Fund</th>
+                    <th>Period</th>
+                    <th>Account Name</th>
+                    <th>Account Number</th>
+                    <th>Amount</th>
+                    <th>Posted At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in entries %}
+                    <tr>
+                        <td>{{ e.PostedBy }}</td>
+                        <td>{{ e.Fund }}</td>
+                        <td>{{ e.Period }}</td>
+                        <td>{{ e.AccountName }}</td>
+                        <td>{{ e.AccountNumber }}</td>
+                        <td>${{ "%.2f"|format(e.Amount) }}</td>
+                        <td>{{ e.PostedAt }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+</body>
+</html>

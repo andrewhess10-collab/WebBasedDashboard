@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Metrics · GLWebApp{% endblock %}
+{% block content %}
+<h1>Metrics</h1>
+
+<section class="cards" style="margin-bottom:1rem">
+  <div class="card"><div style="color:#6b7280">Today · Dry Runs</div><div style="font-weight:700">{{ data.today["dry_run"] }}</div></div>
+  <div class="card"><div style="color:#6b7280">Today · Posts</div><div style="font-weight:700">{{ data.today["post_success"] }}</div></div>
+  <div class="card"><div style="color:#6b7280">Today · CSV Exports</div><div style="font-weight:700">{{ data.today["export_csv"] }}</div></div>
+</section>
+
+<section class="panel">
+  <h2 style="margin:.25rem 0 .75rem 0;font-size:1rem">Last 7 days</h2>
+  {% if data.last7 %}
+  <table>
+    <thead><tr><th>Date</th><th>Dry Runs</th><th>Posts</th><th>Exports</th></tr></thead>
+    <tbody>
+      {% for day, counts in data.last7.items() %}
+        <tr><td>{{ day }}</td><td>{{ counts["dry_run"] }}</td><td>{{ counts["post_success"] }}</td><td>{{ counts["export_csv"] }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="color:#6b7280">No metrics yet.</div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rates</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <h2 class="mb-4">Rates</h2>
+
+    <form method="post" enctype="multipart/form-data" style="margin:.5rem 0 1rem 0;">
+      <label>Upload rates CSV: <input type="file" name="rates_csv" accept=".csv"></label>
+      <button type="submit">Import</button>
+      <a href="/rates/export" style="margin-left:.5rem;">Export Cache</a>
+    </form>
+
+    <div class="cards" style="margin-bottom:1rem">
+      <div class="card"><div style="color:#6b7280">Cached Rows</div><div style="font-weight:700">{{ info.count }}</div></div>
+      <div class="card"><div style="color:#6b7280">Last Date</div><div style="font-weight:700">{{ info.last_date or "—" }}</div></div>
+      <div class="card"><div style="color:#6b7280">Indices</div><div style="font-weight:700">{{ ", ".join(info.indices) if info.indices else "—" }}</div></div>
+    </div>
+    <form method="get" style="margin:.5rem 0 1rem 0;">
+      <label>Index:
+        <input name="index" value="{{ q_idx }}" list="idxlist">
+        <datalist id="idxlist">{% for i in info.indices %}<option value="{{ i }}">{% endfor %}</datalist>
+      </label>
+      <label style="margin-left:.5rem">Date:
+        <input type="date" name="date" value="{{ q_date }}">
+      </label>
+      <button type="submit">Lookup</button>
+      {% if looked_up is not none %}<span style="margin-left:.5rem;color:#111"><strong>Rate:</strong> {{ looked_up }}</span>{% endif %}
+    </form>
+
+    <section class="panel">
+      <h2 style="margin:.25rem 0 .75rem 0;font-size:1rem">Recent (50)</h2>
+      {% if recent %}
+      <table>
+        <thead><tr><th>Date</th><th>Index</th><th>Rate</th></tr></thead>
+        <tbody>
+          {% for r in recent %}
+            <tr><td>{{ r["Date"] }}</td><td>{{ r["Index"] }}</td><td>{{ r["Rate"] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="color:#6b7280">No rates cached yet. Upload a CSV.</div>
+      {% endif %}
+    </section>
+</div>
+</body>
+</html>
