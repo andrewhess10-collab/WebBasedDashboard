@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">$</div>
+                <span class="logo-text">AccuBooks</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active">
+                    <span class="nav-icon">&#128200;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">&#128176;</span>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">&#128196;</span>
+                    <span>Invoices</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">&#128101;</span>
+                    <span>Accounts</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">&#128202;</span>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon">&#9881;</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">JD</div>
+                    <div class="user-details">
+                        <span class="user-name">John Doe</span>
+                        <span class="user-role">Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h1>Financial Dashboard</h1>
+                    <p class="header-subtitle">Welcome back, John! Here's your financial overview.</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-filter">
+                        <select id="dateRange">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30" selected>Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="365">This Year</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary">
+                        <span>+ New Transaction</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- KPI Cards -->
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Total Revenue</span>
+                        <span class="kpi-icon revenue">&#128176;</span>
+                    </div>
+                    <div class="kpi-value" id="totalRevenue">$0</div>
+                    <div class="kpi-change positive">
+                        <span>&#9650; 12.5%</span>
+                        <span class="kpi-period">vs last period</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Total Expenses</span>
+                        <span class="kpi-icon expenses">&#128178;</span>
+                    </div>
+                    <div class="kpi-value" id="totalExpenses">$0</div>
+                    <div class="kpi-change negative">
+                        <span>&#9650; 8.3%</span>
+                        <span class="kpi-period">vs last period</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Net Profit</span>
+                        <span class="kpi-icon profit">&#128200;</span>
+                    </div>
+                    <div class="kpi-value" id="netProfit">$0</div>
+                    <div class="kpi-change positive">
+                        <span>&#9650; 15.2%</span>
+                        <span class="kpi-period">vs last period</span>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-title">Cash Flow</span>
+                        <span class="kpi-icon cashflow">&#128179;</span>
+                    </div>
+                    <div class="kpi-value" id="cashFlow">$0</div>
+                    <div class="kpi-change positive">
+                        <span>&#9650; 5.8%</span>
+                        <span class="kpi-period">vs last period</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section -->
+            <section class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Revenue vs Expenses</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-dot revenue"></span> Revenue</span>
+                            <span class="legend-item"><span class="legend-dot expenses"></span> Expenses</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueExpenseChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Expense Breakdown</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="expenseBreakdownChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Accounts & Transactions Section -->
+            <section class="data-section">
+                <!-- Account Balances -->
+                <div class="data-card accounts-card">
+                    <div class="data-header">
+                        <h3>Account Balances</h3>
+                        <a href="#" class="view-all">View All</a>
+                    </div>
+                    <div class="accounts-list" id="accountsList">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="data-card transactions-card">
+                    <div class="data-header">
+                        <h3>Recent Transactions</h3>
+                        <a href="#" class="view-all">View All</a>
+                    </div>
+                    <div class="transactions-table-container">
+                        <table class="transactions-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Actions & Invoices -->
+            <section class="bottom-section">
+                <!-- Quick Actions -->
+                <div class="data-card quick-actions-card">
+                    <div class="data-header">
+                        <h3>Quick Actions</h3>
+                    </div>
+                    <div class="quick-actions-grid">
+                        <button class="quick-action">
+                            <span class="action-icon">&#128221;</span>
+                            <span>Create Invoice</span>
+                        </button>
+                        <button class="quick-action">
+                            <span class="action-icon">&#128179;</span>
+                            <span>Record Payment</span>
+                        </button>
+                        <button class="quick-action">
+                            <span class="action-icon">&#128203;</span>
+                            <span>Generate Report</span>
+                        </button>
+                        <button class="quick-action">
+                            <span class="action-icon">&#128101;</span>
+                            <span>Add Account</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pending Invoices -->
+                <div class="data-card invoices-card">
+                    <div class="data-header">
+                        <h3>Pending Invoices</h3>
+                        <a href="#" class="view-all">View All</a>
+                    </div>
+                    <div class="invoices-list" id="invoicesList">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Financial Summary -->
+                <div class="data-card summary-card">
+                    <div class="data-header">
+                        <h3>Monthly Summary</h3>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-item">
+                            <span class="summary-label">Accounts Receivable</span>
+                            <span class="summary-value" id="accountsReceivable">$0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Accounts Payable</span>
+                            <span class="summary-value" id="accountsPayable">$0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Outstanding Invoices</span>
+                            <span class="summary-value" id="outstandingInvoices">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Profit Margin</span>
+                            <span class="summary-value positive" id="profitMargin">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
