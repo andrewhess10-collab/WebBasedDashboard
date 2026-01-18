@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Performance - {{ app_name }}{% endblock %}
+{% block page_title %}Fund Performance{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Performance</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-2">
+        <div class="kpi-card text-center">
+            <div class="kpi-label">Gross IRR</div>
+            <div class="kpi-value text-success">12.8%</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card text-center">
+            <div class="kpi-label">Net IRR</div>
+            <div class="kpi-value text-success">10.2%</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card text-center">
+            <div class="kpi-label">MOIC</div>
+            <div class="kpi-value">1.35x</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card text-center">
+            <div class="kpi-label">TVPI</div>
+            <div class="kpi-value">1.35x</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card text-center">
+            <div class="kpi-label">DPI</div>
+            <div class="kpi-value">0.45x</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="kpi-card text-center">
+            <div class="kpi-label">RVPI</div>
+            <div class="kpi-value">0.90x</div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header">Performance Trend</div>
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('performanceChart'), {
+    type: 'line',
+    data: {
+        labels: ['Q1 23', 'Q2 23', 'Q3 23', 'Q4 23', 'Q1 24', 'Q2 24', 'Q3 24', 'Q4 24'],
+        datasets: [{
+            label: 'Net IRR',
+            data: [8.5, 9.2, 9.8, 10.1, 10.0, 10.3, 10.1, 10.2],
+            borderColor: '#10b981',
+            tension: 0.4
+        }, {
+            label: 'TVPI',
+            data: [1.08, 1.12, 1.18, 1.22, 1.25, 1.28, 1.32, 1.35],
+            borderColor: '#3b82f6',
+            yAxisID: 'y1',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { title: { display: true, text: 'IRR (%)' }},
+            y1: { position: 'right', title: { display: true, text: 'Multiple' }, grid: { drawOnChartArea: false }}
+        }
+    }
+});
+</script>
+{% endblock %}

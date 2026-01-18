@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Month-End Close - {{ app_name }}{% endblock %}
+{% block page_title %}Month-End Close Checklist{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Month-End Close</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card"><div class="kpi-label">Period</div><div class="kpi-value">{{ period }}</div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card"><div class="kpi-label">Progress</div><div class="kpi-value">{{ checklist | selectattr('Status', 'equalto', 'Complete') | list | length }}/{{ checklist | length }}</div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card"><div class="kpi-label">Status</div><div class="kpi-value text-warning">In Progress</div></div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-header">Close Checklist</div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr><th style="width:50px;"></th><th>#</th><th>Task</th><th>Assigned</th><th>Status</th><th>Completed</th></tr></thead>
+            <tbody>
+                {% for task in checklist %}
+                <tr>
+                    <td><input type="checkbox" class="form-check-input" {% if task.Status == 'Complete' %}checked{% endif %}></td>
+                    <td>{{ task.TaskOrder }}</td>
+                    <td>{{ task.TaskName }}</td>
+                    <td>{{ task.AssignedTo or '--' }}</td>
+                    <td>
+                        <span class="badge bg-{% if task.Status == 'Complete' %}success{% elif task.Status == 'In Progress' %}primary{% else %}secondary{% endif %}">
+                            {{ task.Status }}
+                        </span>
+                    </td>
+                    <td>{{ task.CompletedAt | date if task.CompletedAt else '--' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

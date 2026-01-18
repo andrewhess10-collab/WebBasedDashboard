@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Trial Balance - {{ app_name }}{% endblock %}
+
+{% block page_title %}Trial Balance{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Trial Balance</li>
+{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Fund</label>
+                <select name="fund_id" class="form-select">
+                    <option value="">All Funds (Consolidated)</option>
+                    {% for fund in funds %}
+                    <option value="{{ fund.FundID }}" {% if selected_fund == fund.FundID %}selected{% endif %}>
+                        {{ fund.FundName }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">As of Date</label>
+                <input type="date" name="as_of" class="form-control" value="{{ as_of_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">Compare To</label>
+                <select class="form-select">
+                    <option value="">No Comparison</option>
+                    <option value="prior_month">Prior Month</option>
+                    <option value="prior_quarter">Prior Quarter</option>
+                    <option value="prior_year">Prior Year</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-arrow-repeat me-1"></i>Update
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="exportTrialBalance()">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Export
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Trial Balance Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="trialBalanceTable">
+                <thead>
+                    <tr>
+                        <th style="width: 120px;">Account #</th>
+                        <th>Account Name</th>
+                        <th>Type</th>
+                        <th class="text-end">Debit</th>
+                        <th class="text-end">Credit</th>
+                        <th class="text-end">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set total_debit = namespace(value=0) %}
+                    {% set total_credit = namespace(value=0) %}
+
+                    <!-- Assets -->
+                    <tr class="table-light fw-bold">
+                        <td colspan="6">ASSETS</td>
+                    </tr>
+                    {% for row in trial_balance if row.AccountType == 'Asset' %}
+                    <tr>
+                        <td>{{ row.AccountNumber }}</td>
+                        <td>{{ row.AccountName }}</td>
+                        <td><span class="badge bg-info">{{ row.AccountType }}</span></td>
+                        <td class="text-end">{% if row.TotalDebit %}{{ row.TotalDebit | currency }}{% endif %}</td>
+                        <td class="text-end">{% if row.TotalCredit %}{{ row.TotalCredit | currency }}{% endif %}</td>
+                        <td class="text-end fw-semibold">{{ row.Balance | currency }}</td>
+                    </tr>
+                    {% set total_debit.value = total_debit.value + (row.TotalDebit or 0) %}
+                    {% set total_credit.value = total_credit.value + (row.TotalCredit or 0) %}
+                    {% endfor %}
+
+                    <!-- Liabilities -->
+                    <tr class="table-light fw-bold">
+                        <td colspan="6">LIABILITIES</td>
+                    </tr>
+                    {% for row in trial_balance if row.AccountType == 'Liability' %}
+                    <tr>
+                        <td>{{ row.AccountNumber }}</td>
+                        <td>{{ row.AccountName }}</td>
+                        <td><span class="badge bg-warning text-dark">{{ row.AccountType }}</span></td>
+                        <td class="text-end">{% if row.TotalDebit %}{{ row.TotalDebit | currency }}{% endif %}</td>
+                        <td class="text-end">{% if row.TotalCredit %}{{ row.TotalCredit | currency }}{% endif %}</td>
+                        <td class="text-end fw-semibold">{{ row.Balance | currency }}</td>
+                    </tr>
+                    {% set total_debit.value = total_debit.value + (row.TotalDebit or 0) %}
+                    {% set total_credit.value = total_credit.value + (row.TotalCredit or 0) %}
+                    {% endfor %}
+
+                    <!-- Equity -->
+                    <tr class="table-light fw-bold">
+                        <td colspan="6">PARTNERS' CAPITAL</td>
+                    </tr>
+                    {% for row in trial_balance if row.AccountType == 'Equity' %}
+                    <tr>
+                        <td>{{ row.AccountNumber }}</td>
+                        <td>{{ row.AccountName }}</td>
+                        <td><span class="badge bg-success">{{ row.AccountType }}</span></td>
+                        <td class="text-end">{% if row.TotalDebit %}{{ row.TotalDebit | currency }}{% endif %}</td>
+                        <td class="text-end">{% if row.TotalCredit %}{{ row.TotalCredit | currency }}{% endif %}</td>
+                        <td class="text-end fw-semibold">{{ row.Balance | currency }}</td>
+                    </tr>
+                    {% set total_debit.value = total_debit.value + (row.TotalDebit or 0) %}
+                    {% set total_credit.value = total_credit.value + (row.TotalCredit or 0) %}
+                    {% endfor %}
+
+                    <!-- Income -->
+                    <tr class="table-light fw-bold">
+                        <td colspan="6">INCOME</td>
+                    </tr>
+                    {% for row in trial_balance if row.AccountType == 'Income' %}
+                    <tr>
+                        <td>{{ row.AccountNumber }}</td>
+                        <td>{{ row.AccountName }}</td>
+                        <td><span class="badge bg-success">{{ row.AccountType }}</span></td>
+                        <td class="text-end">{% if row.TotalDebit %}{{ row.TotalDebit | currency }}{% endif %}</td>
+                        <td class="text-end">{% if row.TotalCredit %}{{ row.TotalCredit | currency }}{% endif %}</td>
+                        <td class="text-end fw-semibold">{{ row.Balance | currency }}</td>
+                    </tr>
+                    {% set total_debit.value = total_debit.value + (row.TotalDebit or 0) %}
+                    {% set total_credit.value = total_credit.value + (row.TotalCredit or 0) %}
+                    {% endfor %}
+
+                    <!-- Expenses -->
+                    <tr class="table-light fw-bold">
+                        <td colspan="6">EXPENSES</td>
+                    </tr>
+                    {% for row in trial_balance if row.AccountType == 'Expense' %}
+                    <tr>
+                        <td>{{ row.AccountNumber }}</td>
+                        <td>{{ row.AccountName }}</td>
+                        <td><span class="badge bg-danger">{{ row.AccountType }}</span></td>
+                        <td class="text-end">{% if row.TotalDebit %}{{ row.TotalDebit | currency }}{% endif %}</td>
+                        <td class="text-end">{% if row.TotalCredit %}{{ row.TotalCredit | currency }}{% endif %}</td>
+                        <td class="text-end fw-semibold">{{ row.Balance | currency }}</td>
+                    </tr>
+                    {% set total_debit.value = total_debit.value + (row.TotalDebit or 0) %}
+                    {% set total_credit.value = total_credit.value + (row.TotalCredit or 0) %}
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-dark">
+                    <tr class="fw-bold">
+                        <td colspan="3">TOTALS</td>
+                        <td class="text-end">{{ total_debit.value | currency }}</td>
+                        <td class="text-end">{{ total_credit.value | currency }}</td>
+                        <td class="text-end">
+                            {% if (total_debit.value - total_credit.value) | abs < 0.01 %}
+                            <span class="text-success"><i class="bi bi-check-circle me-1"></i>Balanced</span>
+                            {% else %}
+                            <span class="text-danger">{{ (total_debit.value - total_credit.value) | currency }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function exportTrialBalance() {
+    alert('Export functionality would generate an Excel file with the trial balance.');
+}
+</script>
+{% endblock %}

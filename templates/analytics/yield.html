@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Yield Analysis - {{ app_name }}{% endblock %}
+{% block page_title %}Yield Analysis{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Yield Analysis</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Weighted Avg Yield</div><div class="kpi-value">10.2%</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Weighted Avg Spread</div><div class="kpi-value">485 bps</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Current SOFR</div><div class="kpi-value">5.35%</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Avg Floor</div><div class="kpi-value">1.00%</div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Yield Trend</div>
+            <div class="card-body"><canvas id="yieldChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Spread Distribution</div>
+            <div class="card-body"><canvas id="spreadChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('yieldChart'), {
+    type: 'line',
+    data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [
+            { label: 'All-In Yield', data: [9.8, 9.9, 10.0, 10.1, 10.0, 10.2, 10.3, 10.2, 10.1, 10.2, 10.3, 10.2], borderColor: '#3b82f6', tension: 0.4 },
+            { label: 'SOFR', data: [5.3, 5.3, 5.3, 5.35, 5.35, 5.35, 5.35, 5.35, 5.35, 5.35, 5.35, 5.35], borderColor: '#10b981', tension: 0.4 }
+        ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+});
+new Chart(document.getElementById('spreadChart'), {
+    type: 'bar',
+    data: {
+        labels: ['<400', '400-450', '450-500', '500-550', '>550'],
+        datasets: [{ label: 'Balance ($M)', data: [45, 120, 180, 95, 90], backgroundColor: '#3b82f6' }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false }}}
+});
+</script>
+{% endblock %}

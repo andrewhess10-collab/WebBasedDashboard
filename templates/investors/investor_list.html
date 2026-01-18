@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Investors - {{ app_name }}{% endblock %}
+
+{% block page_title %}Investor List{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Investors</li>
+{% endblock %}
+
+{% block content %}
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Investors</div>
+            <div class="kpi-value">{{ investors | length }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Commitment</div>
+            <div class="kpi-value">{{ summary.total_commitment | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Contributed Capital</div>
+            <div class="kpi-value">{{ summary.total_contributed | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Unfunded</div>
+            <div class="kpi-value">{{ summary.total_unfunded | currency }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-4">
+                <input type="text" class="form-control" placeholder="Search investors..." id="searchInput">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="LP">Limited Partner</option>
+                    <option value="GP">General Partner</option>
+                    <option value="Feeder">Feeder Fund</option>
+                </select>
+            </div>
+            <div class="col-md-6 text-end">
+                <button class="btn btn-outline-secondary me-2">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Export
+                </button>
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Add Investor
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Investor Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="investorTable">
+                <thead>
+                    <tr>
+                        <th>Investor Name</th>
+                        <th>Type</th>
+                        <th>Tax Status</th>
+                        <th class="text-end">Commitment</th>
+                        <th class="text-end">Contributed</th>
+                        <th class="text-end">Unfunded</th>
+                        <th class="text-end">% Called</th>
+                        <th>Admission Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for investor in investors %}
+                    <tr onclick="window.location='{{ url_for('investor_detail', investor_id=investor.InvestorID) }}'" style="cursor: pointer;">
+                        <td>
+                            <div class="fw-semibold">{{ investor.InvestorName }}</div>
+                            <small class="text-muted">{{ investor.PrimaryContact or '' }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if investor.InvestorType == 'GP' %}primary{% elif investor.InvestorType == 'LP' %}success{% else %}secondary{% endif %}">
+                                {{ investor.InvestorType }}
+                            </span>
+                        </td>
+                        <td>{{ investor.TaxStatus }}</td>
+                        <td class="text-end">{{ investor.CommitmentAmount | currency }}</td>
+                        <td class="text-end">{{ investor.ContributedCapital | currency }}</td>
+                        <td class="text-end">{{ investor.UnfundedCommitment | currency }}</td>
+                        <td class="text-end">
+                            {% if investor.CommitmentAmount %}
+                            {{ ((investor.ContributedCapital or 0) / investor.CommitmentAmount * 100) | round(1) }}%
+                            {% else %}
+                            0%
+                            {% endif %}
+                        </td>
+                        <td>{{ investor.AdmissionDate | date }}</td>
+                        <td>
+                            <span class="status-badge compliant">
+                                <span class="status-dot success"></span>
+                                {{ investor.Status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('searchInput').addEventListener('keyup', filterTable);
+document.getElementById('typeFilter').addEventListener('change', filterTable);
+
+function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const type = document.getElementById('typeFilter').value;
+    const rows = document.querySelectorAll('#investorTable tbody tr');
+
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchesSearch = text.includes(search);
+        const matchesType = !type || row.querySelector('.badge').textContent.trim() === type;
+        row.style.display = matchesSearch && matchesType ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

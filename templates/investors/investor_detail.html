@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}{{ investor.InvestorName }} - {{ app_name }}{% endblock %}
+{% block page_title %}{{ investor.InvestorName }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('investor_list') }}">Investors</a></li>
+<li class="breadcrumb-item active">{{ investor.InvestorName }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Commitment</div>
+            <div class="kpi-value">{{ investor.CommitmentAmount | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Contributed</div>
+            <div class="kpi-value">{{ investor.ContributedCapital | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Unfunded</div>
+            <div class="kpi-value">{{ investor.UnfundedCommitment | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">% Called</div>
+            <div class="kpi-value">{{ ((investor.ContributedCapital or 0) / (investor.CommitmentAmount or 1) * 100) | round(1) }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Investor Details</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted">Type</td><td>{{ investor.InvestorType }}</td></tr>
+                    <tr><td class="text-muted">Tax Status</td><td>{{ investor.TaxStatus }}</td></tr>
+                    <tr><td class="text-muted">Admission Date</td><td>{{ investor.AdmissionDate | date }}</td></tr>
+                    <tr><td class="text-muted">Management Fee</td><td>{{ (investor.ManagementFeeRate * 100) | round(2) }}%</td></tr>
+                    <tr><td class="text-muted">Incentive Fee</td><td>{{ (investor.IncentiveFeeRate * 100) | round(0) }}%</td></tr>
+                    <tr><td class="text-muted">Preferred Return</td><td>{{ (investor.PreferredReturnRate * 100) | round(0) }}%</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Capital Activity</div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in capital_activity[:5] %}
+                            <tr>
+                                <td>{{ activity.ActivityDate | date }}</td>
+                                <td><span class="badge bg-{% if activity.ActivityType == 'Contribution' %}success{% else %}info{% endif %}">{{ activity.ActivityType }}</span></td>
+                                <td class="text-end">{{ (activity.ContributionAmount or activity.DistributionAmount or 0) | currency }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

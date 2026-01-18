@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Bank Reconciliation - {{ app_name }}{% endblock %}
+{% block page_title %}Bank Reconciliation{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Bank Reconciliation</li>
+{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    {% for account in accounts %}
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted mb-1">{{ account.AccountName }}</h6>
+                <h3 class="mb-2">{{ account.CurrentBalance | currency }}</h3>
+                <div class="small">
+                    <span class="text-muted">{{ account.BankName }} - {{ account.AccountNumber }}</span>
+                </div>
+                <div class="mt-3 d-flex justify-content-between align-items-center">
+                    <span class="small text-muted">Last Reconciled: {{ account.LastReconciliationDate | date }}</span>
+                    <button class="btn btn-sm btn-outline-primary">Reconcile</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-upload me-2"></i>Import Bank Statement
+    </div>
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <select class="form-select">
+                    <option>Select Account...</option>
+                    {% for account in accounts %}
+                    <option value="{{ account.BankAccountID }}">{{ account.AccountName }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="file" class="form-control" accept=".csv,.ofx">
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary">
+                    <i class="bi bi-upload me-1"></i>Import & Match
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

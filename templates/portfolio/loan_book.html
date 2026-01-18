@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Loan Book - {{ app_name }}{% endblock %}
+
+{% block page_title %}Loan Book{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Loan Book</li>
+{% endblock %}
+
+{% block content %}
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Loans</div>
+            <div class="kpi-value">{{ loans | length }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Commitment</div>
+            <div class="kpi-value">{{ summary.total_commitment | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Funded Balance</div>
+            <div class="kpi-value">{{ summary.total_funded_balance | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Unfunded</div>
+            <div class="kpi-value">{{ summary.total_unfunded | currency }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3">
+                <input type="text" class="form-control" placeholder="Search borrower..." id="searchInput">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="fundFilter">
+                    <option value="">All Funds</option>
+                    <option value="1">Apex Credit Fund I</option>
+                    <option value="2">Apex Credit Fund II</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="Term Loan">Term Loan</option>
+                    <option value="Revolver">Revolver</option>
+                    <option value="Delayed Draw">Delayed Draw</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" id="ratingFilter">
+                    <option value="">All Ratings</option>
+                    <option value="1">1 - Strong</option>
+                    <option value="2">2 - Satisfactory</option>
+                    <option value="3">3 - Watch List</option>
+                    <option value="4">4 - Substandard</option>
+                    <option value="5">5 - Doubtful</option>
+                </select>
+            </div>
+            <div class="col-md-3 text-end">
+                <button class="btn btn-outline-secondary me-2" onclick="exportToExcel()">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Export
+                </button>
+                <button class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1"></i>Add Loan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loan Table -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="loanTable">
+                <thead>
+                    <tr>
+                        <th>Borrower</th>
+                        <th>Facility</th>
+                        <th>Type</th>
+                        <th class="text-end">Commitment</th>
+                        <th class="text-end">Funded</th>
+                        <th class="text-end">Unfunded</th>
+                        <th class="text-end">Spread</th>
+                        <th class="text-end">All-In Rate</th>
+                        <th>Maturity</th>
+                        <th>Lien</th>
+                        <th>Rating</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                    <tr onclick="window.location='{{ url_for('loan_detail', loan_id=loan.LoanID) }}'" style="cursor: pointer;">
+                        <td>
+                            <div class="fw-semibold">{{ loan.BorrowerName }}</div>
+                            <small class="text-muted">{{ loan.Industry }}</small>
+                        </td>
+                        <td>{{ loan.LoanName }}</td>
+                        <td>
+                            <span class="badge bg-{% if loan.FacilityType == 'Term Loan' %}primary{% elif loan.FacilityType == 'Revolver' %}info{% else %}secondary{% endif %}">
+                                {{ loan.FacilityType }}
+                            </span>
+                        </td>
+                        <td class="text-end">{{ loan.CurrentCommitment | currency }}</td>
+                        <td class="text-end">{{ loan.FundedBalance | currency }}</td>
+                        <td class="text-end">{{ loan.UnfundedAmount | currency }}</td>
+                        <td class="text-end">{{ loan.Spread }} bps</td>
+                        <td class="text-end">{{ (loan.AllInRate * 100) | round(2) }}%</td>
+                        <td>{{ loan.MaturityDate | date }}</td>
+                        <td>{{ loan.LienPosition }}</td>
+                        <td>
+                            <span class="status-badge {% if loan.InternalRiskRating <= 2 %}compliant{% elif loan.InternalRiskRating == 3 %}warning{% else %}breach{% endif %}">
+                                <span class="status-dot {% if loan.InternalRiskRating <= 2 %}success{% elif loan.InternalRiskRating == 3 %}warning{% else %}danger{% endif %}"></span>
+                                {{ loan.InternalRiskRating }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if loan.OnWatchlist %}
+                            <span class="badge bg-warning text-dark">Watch</span>
+                            {% else %}
+                            <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('searchInput').addEventListener('keyup', filterTable);
+document.getElementById('fundFilter').addEventListener('change', filterTable);
+document.getElementById('typeFilter').addEventListener('change', filterTable);
+document.getElementById('ratingFilter').addEventListener('change', filterTable);
+
+function filterTable() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const fund = document.getElementById('fundFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const rating = document.getElementById('ratingFilter').value;
+
+    const rows = document.querySelectorAll('#loanTable tbody tr');
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const matchesSearch = text.includes(search);
+        // Additional filter logic would go here
+        row.style.display = matchesSearch ? '' : 'none';
+    });
+}
+
+function exportToExcel() {
+    alert('Export functionality would generate an Excel file with the loan data.');
+}
+</script>
+{% endblock %}

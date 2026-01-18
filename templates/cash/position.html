@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Cash Position - {{ app_name }}{% endblock %}
+{% block page_title %}Cash Position{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Cash Position</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Total Cash</div><div class="kpi-value">{{ position.total_cash | currency }}</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Less: Payables</div><div class="kpi-value text-danger">({{ position.payables_due | currency }})</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Less: Unfunded</div><div class="kpi-value text-warning">({{ position.unfunded_commitments | currency }})</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Net Available</div><div class="kpi-value text-success">{{ position.net_available | currency }}</div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Bank Accounts</div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr><th>Account</th><th>Bank</th><th class="text-end">Balance</th></tr></thead>
+                    <tbody>
+                        {% for acct in position.accounts %}
+                        <tr><td>{{ acct.AccountName }}</td><td>{{ acct.BankName }}</td><td class="text-end">{{ acct.CurrentBalance | currency }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Cash Waterfall</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><td>Beginning Cash</td><td class="text-end">$39,750,000</td></tr>
+                    <tr class="text-success"><td>(+) Interest Received</td><td class="text-end">$2,850,000</td></tr>
+                    <tr class="text-success"><td>(+) Principal Repayments</td><td class="text-end">$5,000,000</td></tr>
+                    <tr class="text-danger"><td>(-) New Fundings</td><td class="text-end">($8,500,000)</td></tr>
+                    <tr class="text-danger"><td>(-) Management Fees</td><td class="text-end">($650,000)</td></tr>
+                    <tr class="text-danger"><td>(-) Operating Expenses</td><td class="text-end">($200,000)</td></tr>
+                    <tr class="table-light fw-bold"><td>Ending Cash</td><td class="text-end">$38,250,000</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

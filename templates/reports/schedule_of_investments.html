@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Schedule of Investments - {{ app_name }}{% endblock %}
+{% block page_title %}Schedule of Investments{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('reports_index') }}">Reports</a></li>
+<li class="breadcrumb-item active">Schedule of Investments</li>
+{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-3"><input type="date" class="form-control" value="{{ as_of_date }}"></div>
+            <div class="col-md-3"><select class="form-select"><option>All Funds</option></select></div>
+            <div class="col-md-6 text-end">
+                <button class="btn btn-outline-secondary me-2"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+                <button class="btn btn-outline-secondary"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr><th>Borrower/Investment</th><th>Industry</th><th>Type</th><th>Rate</th><th>Maturity</th><th class="text-end">Par Value</th><th class="text-end">Cost</th><th class="text-end">Fair Value</th><th class="text-end">% of NAV</th></tr>
+            </thead>
+            <tbody>
+                {% for item in data %}
+                <tr>
+                    <td><strong>{{ item.BorrowerName }}</strong><br><small class="text-muted">{{ item.LoanName }}</small></td>
+                    <td>{{ item.Industry }}</td>
+                    <td>{{ item.FacilityType }}</td>
+                    <td>{{ item.IndexType }} + {{ item.Spread }}bps</td>
+                    <td>{{ item.MaturityDate | date }}</td>
+                    <td class="text-end">{{ item.FundedBalance | currency }}</td>
+                    <td class="text-end">{{ item.FundedBalance | currency }}</td>
+                    <td class="text-end">{{ item.FundedBalance | currency }}</td>
+                    <td class="text-end">{{ ((item.FundedBalance or 0) / 530000000 * 100) | round(1) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+                <tr class="fw-bold">
+                    <td colspan="5">Total Investments</td>
+                    <td class="text-end">{{ data | sum(attribute='FundedBalance') | currency }}</td>
+                    <td class="text-end">{{ data | sum(attribute='FundedBalance') | currency }}</td>
+                    <td class="text-end">{{ data | sum(attribute='FundedBalance') | currency }}</td>
+                    <td class="text-end">100%</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

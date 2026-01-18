@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail - {{ app_name }}{% endblock %}
+{% block page_title %}Audit Trail{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Audit Trail</li>
+{% endblock %}
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <div class="row g-3 align-items-center">
+            <div class="col-md-2"><input type="date" class="form-control" placeholder="From"></div>
+            <div class="col-md-2"><input type="date" class="form-control" placeholder="To"></div>
+            <div class="col-md-2"><select class="form-select"><option>All Tables</option><option>Loans</option><option>Transactions</option><option>Investors</option></select></div>
+            <div class="col-md-2"><select class="form-select"><option>All Actions</option><option>INSERT</option><option>UPDATE</option><option>DELETE</option></select></div>
+            <div class="col-md-2"><input type="text" class="form-control" placeholder="User..."></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr><th>Timestamp</th><th>User</th><th>Table</th><th>Action</th><th>Record ID</th><th>Changes</th></tr></thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.ChangedAt }}</td>
+                    <td>{{ log.ChangedBy }}</td>
+                    <td>{{ log.TableName }}</td>
+                    <td><span class="badge bg-{% if log.Action == 'INSERT' %}success{% elif log.Action == 'UPDATE' %}primary{% else %}danger{% endif %}">{{ log.Action }}</span></td>
+                    <td>{{ log.RecordID }}</td>
+                    <td><button class="btn btn-sm btn-outline-secondary" onclick="alert('View changes')">View</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No audit logs found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

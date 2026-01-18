@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}{{ loan.LoanName }} - {{ app_name }}{% endblock %}
+
+{% block page_title %}{{ loan.LoanName }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{{ url_for('loan_book') }}">Loan Book</a></li>
+<li class="breadcrumb-item active">{{ loan.BorrowerName }}</li>
+{% endblock %}
+
+{% block content %}
+<!-- Loan Header -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <h3 class="mb-0">{{ loan.BorrowerName }}</h3>
+                    {% if loan.OnWatchlist %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle me-1"></i>Watchlist</span>
+                    {% endif %}
+                    <span class="status-badge {% if loan.InternalRiskRating <= 2 %}compliant{% elif loan.InternalRiskRating == 3 %}warning{% else %}breach{% endif %}">
+                        Rating: {{ loan.InternalRiskRating }}
+                    </span>
+                </div>
+                <div class="text-muted">
+                    <span class="me-3"><i class="bi bi-building me-1"></i>{{ loan.Industry }}</span>
+                    <span class="me-3"><i class="bi bi-geo-alt me-1"></i>{{ loan.Geography }}</span>
+                    <span><i class="bi bi-briefcase me-1"></i>{{ loan.Sponsor }}</span>
+                </div>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</button>
+                    <button class="btn btn-outline-secondary"><i class="bi bi-file-text me-1"></i>Documents</button>
+                    <button class="btn btn-outline-secondary"><i class="bi bi-printer me-1"></i>Print</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Commitment</div>
+            <div class="kpi-value">{{ loan.CurrentCommitment | currency }}</div>
+            <div class="small text-muted">Original: {{ loan.OriginalCommitment | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Funded Balance</div>
+            <div class="kpi-value">{{ loan.FundedBalance | currency }}</div>
+            <div class="small text-muted">Unfunded: {{ loan.UnfundedAmount | currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">All-In Rate</div>
+            <div class="kpi-value">{{ (loan.AllInRate * 100) | round(2) }}%</div>
+            <div class="small text-muted">{{ loan.IndexType }} + {{ loan.Spread }} bps</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Days to Maturity</div>
+            {% set days_to_maturity = (loan.MaturityDate | string | replace('-', '/') | date_diff) %}
+            <div class="kpi-value">{{ days_to_maturity or 1095 }}</div>
+            <div class="small text-muted">{{ loan.MaturityDate | date }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="loanTabs">
+    <li class="nav-item">
+        <a class="nav-link active" data-bs-toggle="tab" href="#overview">Overview</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#transactions">Transactions</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#covenants">Covenants</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" data-bs-toggle="tab" href="#accruals">Interest Accruals</a>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Overview Tab -->
+    <div class="tab-pane fade show active" id="overview">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Loan Details</div>
+                    <div class="card-body">
+                        <table class="table table-sm mb-0">
+                            <tr><td class="text-muted">Facility Type</td><td>{{ loan.FacilityType }}</td></tr>
+                            <tr><td class="text-muted">Lien Position</td><td>{{ loan.LienPosition }}</td></tr>
+                            <tr><td class="text-muted">Origination Date</td><td>{{ loan.OriginationDate | date }}</td></tr>
+                            <tr><td class="text-muted">Maturity Date</td><td>{{ loan.MaturityDate | date }}</td></tr>
+                            <tr><td class="text-muted">Day Count</td><td>{{ loan.DayCountConvention }}</td></tr>
+                            <tr><td class="text-muted">Agent Bank</td><td>{{ loan.AgentBank or 'N/A' }}</td></tr>
+                            <tr><td class="text-muted">Participation %</td><td>{{ (loan.ParticipationPct * 100) | round(2) }}%</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">Pricing</div>
+                    <div class="card-body">
+                        <table class="table table-sm mb-0">
+                            <tr><td class="text-muted">Index</td><td>{{ loan.IndexType }}</td></tr>
+                            <tr><td class="text-muted">Spread</td><td>{{ loan.Spread }} bps</td></tr>
+                            <tr><td class="text-muted">Floor Rate</td><td>{{ (loan.FloorRate * 100) | round(2) }}%</td></tr>
+                            <tr><td class="text-muted">All-In Rate</td><td>{{ (loan.AllInRate * 100) | round(2) }}%</td></tr>
+                            <tr><td class="text-muted">PIK Rate</td><td>{{ (loan.PIKRate * 100) | round(2) }}%</td></tr>
+                            <tr><td class="text-muted">PIK Balance</td><td>{{ loan.PIKBalance | currency }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transactions Tab -->
+    <div class="tab-pane fade" id="transactions">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Account</th>
+                                <th>Description</th>
+                                <th class="text-end">Debit</th>
+                                <th class="text-end">Credit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if transactions %}
+                                {% for txn in transactions %}
+                                <tr>
+                                    <td>{{ txn.TransactionDate | date }}</td>
+                                    <td><span class="badge bg-secondary">{{ txn.TransactionType or 'Journal' }}</span></td>
+                                    <td>{{ txn.AccountName }}</td>
+                                    <td>{{ txn.Description }}</td>
+                                    <td class="text-end">{% if txn.Debit > 0 %}{{ txn.Debit | currency }}{% endif %}</td>
+                                    <td class="text-end">{% if txn.Credit > 0 %}{{ txn.Credit | currency }}{% endif %}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="6" class="text-center text-muted py-4">No transactions recorded</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Covenants Tab -->
+    <div class="tab-pane fade" id="covenants">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Covenant</th>
+                                <th>Type</th>
+                                <th>Threshold</th>
+                                <th>Current Value</th>
+                                <th>Last Test</th>
+                                <th>Next Test</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if covenants %}
+                                {% for cov in covenants %}
+                                <tr>
+                                    <td>{{ cov.CovenantName }}</td>
+                                    <td>{{ cov.CovenantType }}</td>
+                                    <td>{{ cov.ThresholdType }}: {{ cov.Threshold }}</td>
+                                    <td>{{ cov.CurrentValue }}</td>
+                                    <td>{{ cov.LastTestDate | date }}</td>
+                                    <td>{{ cov.NextTestDate | date }}</td>
+                                    <td>
+                                        <span class="status-badge {% if cov.Status == 'Compliant' %}compliant{% elif cov.Status == 'Warning' %}warning{% else %}breach{% endif %}">
+                                            <span class="status-dot {% if cov.Status == 'Compliant' %}success{% elif cov.Status == 'Warning' %}warning{% else %}danger{% endif %}"></span>
+                                            {{ cov.Status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="7" class="text-center text-muted py-4">No covenants configured</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accruals Tab -->
+    <div class="tab-pane fade" id="accruals">
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th class="text-end">Principal</th>
+                                <th class="text-end">Index Rate</th>
+                                <th class="text-end">All-In Rate</th>
+                                <th class="text-end">Days</th>
+                                <th class="text-end">Cash Interest</th>
+                                <th class="text-end">PIK Interest</th>
+                                <th>Posted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if accruals %}
+                                {% for acc in accruals %}
+                                <tr>
+                                    <td>{{ acc.AccrualDate | date }}</td>
+                                    <td class="text-end">{{ acc.PrincipalBalance | currency }}</td>
+                                    <td class="text-end">{{ (acc.IndexRate * 100) | round(2) }}%</td>
+                                    <td class="text-end">{{ (acc.AllInRate * 100) | round(2) }}%</td>
+                                    <td class="text-end">{{ acc.DayCount }}</td>
+                                    <td class="text-end">{{ acc.CashInterest | currency }}</td>
+                                    <td class="text-end">{{ acc.PIKInterest | currency }}</td>
+                                    <td>
+                                        {% if acc.Posted %}
+                                        <span class="badge bg-success">Posted</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr><td colspan="8" class="text-center text-muted py-4">No accruals recorded</td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

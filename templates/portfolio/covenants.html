@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Covenant Tracking - {{ app_name }}{% endblock %}
+{% block page_title %}Covenant Tracking{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Covenants</li>
+{% endblock %}
+
+{% block content %}
+<!-- Upcoming Tests Alert -->
+{% if upcoming_tests %}
+<div class="alert alert-warning mb-4">
+    <i class="bi bi-exclamation-triangle me-2"></i>
+    <strong>{{ upcoming_tests | length }} covenant tests</strong> due in the next 30 days
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Compliant</div>
+            <div class="kpi-value text-success">{{ covenants | selectattr('Status', 'equalto', 'Compliant') | list | length }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Warning</div>
+            <div class="kpi-value text-warning">{{ covenants | selectattr('Status', 'equalto', 'Warning') | list | length }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Breach</div>
+            <div class="kpi-value text-danger">{{ covenants | selectattr('Status', 'equalto', 'Breach') | list | length }}</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Covenants</div>
+            <div class="kpi-value">{{ covenants | length }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">All Covenants</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Borrower</th>
+                        <th>Covenant</th>
+                        <th>Type</th>
+                        <th>Threshold</th>
+                        <th>Current</th>
+                        <th>Next Test</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cov in covenants %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('loan_detail', loan_id=cov.LoanID) }}">{{ cov.BorrowerName }}</a>
+                        </td>
+                        <td>{{ cov.CovenantName }}</td>
+                        <td>{{ cov.CovenantType }}</td>
+                        <td>{{ cov.ThresholdType }}: {{ cov.Threshold }}</td>
+                        <td>{{ cov.CurrentValue }}</td>
+                        <td>{{ cov.NextTestDate | date }}</td>
+                        <td>
+                            <span class="status-badge {% if cov.Status == 'Compliant' %}compliant{% elif cov.Status == 'Warning' %}warning{% else %}breach{% endif %}">
+                                <span class="status-dot {% if cov.Status == 'Compliant' %}success{% elif cov.Status == 'Warning' %}warning{% else %}danger{% endif %}"></span>
+                                {{ cov.Status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

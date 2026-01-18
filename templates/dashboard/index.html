@@ -1,0 +1,678 @@
+{% extends "base.html" %}
+
+{% block title %}Executive Dashboard - {{ app_name }}{% endblock %}
+
+{% block page_title %}Executive Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Cards Row -->
+<div class="row g-4 mb-4">
+    <!-- Total AUM -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Total AUM</div>
+                    <div class="kpi-value">{{ kpis.total_aum.value | currency }}</div>
+                    <div class="kpi-change {% if kpis.total_aum.change >= 0 %}positive{% else %}negative{% endif %}">
+                        <i class="bi bi-arrow-{% if kpis.total_aum.change >= 0 %}up{% else %}down{% endif %}"></i>
+                        {{ kpis.total_aum.change | abs }}% vs prior month
+                    </div>
+                </div>
+                <div class="kpi-icon primary">
+                    <i class="bi bi-bank"></i>
+                </div>
+            </div>
+            <canvas class="kpi-sparkline" id="aumSparkline"></canvas>
+        </div>
+    </div>
+
+    <!-- Gross Yield -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Gross Yield (Wtd Avg)</div>
+                    <div class="kpi-value">{{ (kpis.gross_yield.value * 100) | round(2) }}%</div>
+                    <div class="kpi-change {% if kpis.gross_yield.change >= 0 %}positive{% else %}negative{% endif %}">
+                        <i class="bi bi-arrow-{% if kpis.gross_yield.change >= 0 %}up{% else %}down{% endif %}"></i>
+                        {{ kpis.gross_yield.change | abs }} bps vs prior month
+                    </div>
+                </div>
+                <div class="kpi-icon success">
+                    <i class="bi bi-percent"></i>
+                </div>
+            </div>
+            <canvas class="kpi-sparkline" id="yieldSparkline"></canvas>
+        </div>
+    </div>
+
+    <!-- Net Interest Income -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Net Interest Income</div>
+                    <div class="kpi-value">{{ kpis.net_interest_income.ytd | currency }}</div>
+                    <div class="small text-muted mt-1">
+                        MTD: {{ kpis.net_interest_income.mtd | currency }} |
+                        QTD: {{ kpis.net_interest_income.qtd | currency }}
+                    </div>
+                </div>
+                <div class="kpi-icon primary">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between mt-3 small">
+                <span class="text-muted">YTD Target</span>
+                <span class="fw-bold text-success">102% achieved</span>
+            </div>
+            <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-success" style="width: 102%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cash Available -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Cash Available</div>
+                    <div class="kpi-value">{{ kpis.cash_available.value | currency }}</div>
+                    <div class="small text-muted mt-1">
+                        After unfunded: {{ (kpis.cash_available.value - kpis.cash_available.committed_unfunded) | currency }}
+                    </div>
+                </div>
+                <div class="kpi-icon success">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+            <a href="{{ url_for('cash_position') }}" class="btn btn-sm btn-outline-primary mt-3 w-100">
+                View Cash Waterfall
+            </a>
+        </div>
+    </div>
+
+    <!-- Unfunded Commitments -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Unfunded Commitments</div>
+                    <div class="kpi-value">{{ kpis.unfunded_commitments.value | currency }}</div>
+                    <div class="small text-muted mt-1">
+                        Across {{ kpis.unfunded_commitments.by_borrower | length }} borrowers
+                    </div>
+                </div>
+                <div class="kpi-icon warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weighted Avg Spread -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Weighted Avg Spread</div>
+                    <div class="kpi-value">{{ (kpis.weighted_spread.value * 10000) | round(0) }} bps</div>
+                    <div class="small text-muted mt-1">
+                        Over SOFR ({{ (0.0535 * 100) | round(2) }}%)
+                    </div>
+                </div>
+                <div class="kpi-icon primary">
+                    <i class="bi bi-bar-chart"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Days Cash on Hand -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Days Cash on Hand</div>
+                    <div class="kpi-value">{{ kpis.days_cash_on_hand.value }}</div>
+                    <div class="small {% if kpis.days_cash_on_hand.value > 90 %}text-success{% else %}text-warning{% endif %} mt-1">
+                        {% if kpis.days_cash_on_hand.value > 90 %}
+                        <i class="bi bi-check-circle"></i> Healthy liquidity
+                        {% else %}
+                        <i class="bi bi-exclamation-circle"></i> Monitor closely
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="kpi-icon {% if kpis.days_cash_on_hand.value > 90 %}success{% else %}warning{% endif %}">
+                    <i class="bi bi-calendar-range"></i>
+                </div>
+            </div>
+            <canvas class="kpi-sparkline" id="daysCashSparkline"></canvas>
+        </div>
+    </div>
+
+    <!-- Portfolio at Risk -->
+    <div class="col-xl-3 col-lg-4 col-md-6">
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <div>
+                    <div class="kpi-label">Portfolio at Risk</div>
+                    <div class="kpi-value">{{ kpis.portfolio_at_risk.value | round(1) }}%</div>
+                    <div class="small text-muted mt-1">
+                        {{ kpis.portfolio_at_risk.watchlist_count }} loans on watchlist
+                    </div>
+                </div>
+                <div class="kpi-icon {% if kpis.portfolio_at_risk.value < 5 %}success{% elif kpis.portfolio_at_risk.value < 10 %}warning{% else %}danger{% endif %}">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+            </div>
+            <a href="{{ url_for('watchlist') }}" class="btn btn-sm btn-outline-warning mt-3 w-100">
+                View Watchlist
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- AUM Trend Chart -->
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>AUM & Performance Trend</span>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-secondary active" data-period="12">12M</button>
+                    <button type="button" class="btn btn-outline-secondary" data-period="24">24M</button>
+                    <button type="button" class="btn btn-outline-secondary" data-period="36">All</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="aumTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Portfolio Concentration -->
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Industry Concentration</span>
+                <a href="{{ url_for('concentration') }}" class="btn btn-sm btn-link">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="concentrationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions & Activity Row -->
+<div class="row g-4 mb-4">
+    <!-- Quick Actions -->
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge me-2"></i>Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('journal_entry') }}" class="quick-action">
+                            <i class="bi bi-pencil-square"></i>
+                            <span>Post Journal Entry</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('capital_calls') }}" class="quick-action">
+                            <i class="bi bi-file-earmark-plus"></i>
+                            <span>Capital Call</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('month_end_close') }}" class="quick-action">
+                            <i class="bi bi-calendar-check"></i>
+                            <span>Month-End Close</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('reports_index') }}" class="quick-action">
+                            <i class="bi bi-file-earmark-pdf"></i>
+                            <span>Generate Report</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerts & Notifications -->
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bell me-2"></i>Alerts & Notifications</span>
+                <span class="badge bg-danger">{{ alerts | length }}</span>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                {% if alerts %}
+                    {% for alert in alerts[:5] %}
+                    <div class="alert-item {{ alert.severity }}">
+                        <div class="alert-icon">
+                            <i class="bi bi-{% if alert.severity == 'error' %}x{% elif alert.severity == 'warning' %}exclamation{% else %}info{% endif %}"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-message">{{ alert.message }}</div>
+                            <a href="{{ alert.link }}" class="alert-time">View Details &rarr;</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-check-circle fs-1 text-success"></i>
+                        <p class="mt-2 mb-0">No alerts at this time</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="col-xl-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-event me-2"></i>Upcoming Events
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                <!-- Covenant Tests -->
+                {% if upcoming.covenant_tests %}
+                <div class="mb-3">
+                    <h6 class="text-muted mb-2">Covenant Tests</h6>
+                    {% for test in upcoming.covenant_tests[:3] %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="fw-semibold">{{ test.BorrowerName }}</div>
+                            <small class="text-muted">{{ test.CovenantName }}</small>
+                        </div>
+                        <span class="badge bg-{% if test.days_until <= 7 %}danger{% elif test.days_until <= 14 %}warning{% else %}secondary{% endif %}">
+                            {{ test.days_until }} days
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Interest Payments Expected -->
+                {% if upcoming.interest_payments %}
+                <div class="mb-3">
+                    <h6 class="text-muted mb-2">Expected Payments</h6>
+                    {% for payment in upcoming.interest_payments[:3] %}
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                        <div>
+                            <div class="fw-semibold">{{ payment.borrower }}</div>
+                            <small class="text-muted">Interest Payment</small>
+                        </div>
+                        <span class="text-success fw-bold">{{ payment.amount | currency }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if not upcoming.covenant_tests and not upcoming.interest_payments %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-calendar-check fs-1"></i>
+                    <p class="mt-2 mb-0">No upcoming events</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Watchlist & Recent Activity Row -->
+<div class="row g-4 mb-4">
+    <!-- Watchlist Summary -->
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle me-2 text-warning"></i>Watchlist</span>
+                <a href="{{ url_for('watchlist') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Borrower</th>
+                                <th>Balance</th>
+                                <th>Rating</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if watchlist %}
+                                {% for item in watchlist[:5] %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('loan_detail', loan_id=item.LoanID) }}" class="text-decoration-none">
+                                            {{ item.BorrowerName }}
+                                        </a>
+                                    </td>
+                                    <td>{{ item.FundedBalance | currency }}</td>
+                                    <td>
+                                        <span class="status-badge {% if item.InternalRiskRating <= 2 %}compliant{% elif item.InternalRiskRating == 3 %}warning{% else %}breach{% endif %}">
+                                            {{ item.InternalRiskRating }}
+                                        </span>
+                                    </td>
+                                    <td class="text-muted small">{{ item.WatchlistReason | truncate(40) }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        <i class="bi bi-check-circle text-success fs-4"></i>
+                                        <p class="mb-0 mt-2">No loans on watchlist</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-xl-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-2"></i>Recent Activity</span>
+                <a href="{{ url_for('journal_log') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if recent_activity %}
+                                {% for txn in recent_activity[:5] %}
+                                <tr>
+                                    <td class="text-nowrap">{{ txn.TransactionDate | date }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary">{{ txn.TransactionType or 'Journal' }}</span>
+                                    </td>
+                                    <td>{{ txn.Description | truncate(35) }}</td>
+                                    <td class="text-end">
+                                        {% if txn.Debit > 0 %}
+                                        <span class="text-success">{{ txn.Debit | currency }}</span>
+                                        {% else %}
+                                        <span class="text-danger">({{ txn.Credit | currency }})</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">
+                                        No recent activity
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Maturity Profile -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar3 me-2"></i>Loan Maturity Profile</span>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-secondary active">By Quarter</button>
+                    <button type="button" class="btn btn-outline-secondary">By Year</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="maturityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Color palette
+    const colors = {
+        primary: '#3b82f6',
+        success: '#10b981',
+        warning: '#f59e0b',
+        danger: '#ef4444',
+        info: '#06b6d4',
+        gray: '#6b7280'
+    };
+
+    // AUM Trend Chart
+    const aumCtx = document.getElementById('aumTrendChart');
+    if (aumCtx) {
+        new Chart(aumCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [{
+                    label: 'AUM ($M)',
+                    data: [380, 395, 410, 425, 435, 450, 465, 475, 490, 505, 515, 530],
+                    borderColor: colors.primary,
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }, {
+                    label: 'Net Interest Income ($M)',
+                    data: [2.4, 2.5, 2.7, 2.6, 2.8, 2.9, 3.0, 2.9, 3.1, 3.2, 3.1, 3.3],
+                    borderColor: colors.success,
+                    backgroundColor: 'transparent',
+                    yAxisID: 'y1',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (context.datasetIndex === 0) {
+                                    return 'AUM: $' + context.raw + 'M';
+                                } else {
+                                    return 'NII: $' + context.raw + 'M';
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'AUM ($M)'
+                        },
+                        beginAtZero: false,
+                        min: 350
+                    },
+                    y1: {
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'NII ($M)'
+                        },
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        beginAtZero: false,
+                        min: 2
+                    }
+                }
+            }
+        });
+    }
+
+    // Concentration Chart
+    const concCtx = document.getElementById('concentrationChart');
+    if (concCtx) {
+        new Chart(concCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Technology', 'Healthcare', 'Manufacturing', 'Retail', 'Financial Services', 'Energy', 'Transportation'],
+                datasets: [{
+                    data: [25, 20, 15, 15, 12, 8, 5],
+                    backgroundColor: [
+                        colors.primary,
+                        colors.success,
+                        colors.warning,
+                        colors.danger,
+                        colors.info,
+                        '#8b5cf6',
+                        colors.gray
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.raw + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Maturity Chart
+    const matCtx = document.getElementById('maturityChart');
+    if (matCtx) {
+        new Chart(matCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025', 'Q1 2026', 'Q2 2026', 'Q3 2026', 'Q4 2026', '2027', '2028', '2029+'],
+                datasets: [{
+                    label: 'Maturing Balance ($M)',
+                    data: [0, 0, 0, 10, 15, 25, 30, 35, 120, 180, 115],
+                    backgroundColor: colors.primary,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return '$' + context.raw + 'M maturing';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Balance ($M)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Sparkline Charts
+    function createSparkline(canvasId, data, color) {
+        const ctx = document.getElementById(canvasId);
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.map((_, i) => i),
+                datasets: [{
+                    data: data,
+                    borderColor: color,
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.4,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { enabled: false }
+                },
+                scales: {
+                    x: { display: false },
+                    y: { display: false }
+                }
+            }
+        });
+    }
+
+    // Generate sample sparkline data
+    const aumData = Array.from({length: 30}, (_, i) => 500 + Math.random() * 30 + i);
+    const yieldData = Array.from({length: 30}, () => 9.5 + Math.random() * 0.5);
+    const cashData = Array.from({length: 30}, () => 90 + Math.random() * 20);
+
+    createSparkline('aumSparkline', aumData, colors.primary);
+    createSparkline('yieldSparkline', yieldData, colors.success);
+    createSparkline('daysCashSparkline', cashData, colors.success);
+});
+</script>
+{% endblock %}

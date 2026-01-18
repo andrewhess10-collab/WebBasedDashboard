@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Reports - {{ app_name }}{% endblock %}
+{% block page_title %}Report Center{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Reports</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Accounting Reports</div>
+            <div class="card-body">
+                <a href="{{ url_for('trial_balance') }}" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Trial Balance</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Balance Sheet</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Income Statement</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Statement of Partners' Capital</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Statement of Cash Flows</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>General Ledger Detail</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Portfolio Reports</div>
+            <div class="card-body">
+                <a href="{{ url_for('schedule_of_investments') }}" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Schedule of Investments</a>
+                <a href="{{ url_for('loan_book') }}" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Loan Tape / Data Tape</a>
+                <a href="{{ url_for('borrower_summary') }}" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Borrower Summary</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Maturity Schedule</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Rate Reset Calendar</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Investor Reports</div>
+            <div class="card-body">
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Capital Account Statement</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Quarterly Investor Letter</a>
+                <a href="{{ url_for('performance') }}" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Performance Summary</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Fee Calculation Detail</a>
+                <a href="#" class="d-block py-2 text-decoration-none"><i class="bi bi-file-text me-2"></i>Tax Allocation Schedule</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Data Quality - {{ app_name }}{% endblock %}
+{% block page_title %}Data Quality Dashboard{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Data Quality</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Open Issues</div><div class="kpi-value text-danger">{{ issues | length }}</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Errors</div><div class="kpi-value text-danger">{{ issues | selectattr('Severity', 'equalto', 'Error') | list | length }}</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Warnings</div><div class="kpi-value text-warning">{{ issues | selectattr('Severity', 'equalto', 'Warning') | list | length }}</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Data Score</div><div class="kpi-value text-success">94%</div></div></div>
+</div>
+<div class="card">
+    <div class="card-header">Open Issues</div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr><th>Severity</th><th>Type</th><th>Description</th><th>Table</th><th>Detected</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td><span class="badge bg-{% if issue.Severity == 'Error' %}danger{% else %}warning{% endif %}">{{ issue.Severity }}</span></td>
+                    <td>{{ issue.IssueType }}</td>
+                    <td>{{ issue.Description }}</td>
+                    <td>{{ issue.TableName }}</td>
+                    <td>{{ issue.DetectedAt | date }}</td>
+                    <td><button class="btn btn-sm btn-outline-primary">Resolve</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4"><i class="bi bi-check-circle text-success fs-4"></i><br>No data quality issues</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

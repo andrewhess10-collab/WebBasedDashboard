@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Index Rates - {{ app_name }}{% endblock %}
+{% block page_title %}Index Rate Management{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Index Rates</li>
+{% endblock %}
+{% block content %}
+{% if missing %}
+<div class="alert alert-warning mb-4"><i class="bi bi-exclamation-triangle me-2"></i><strong>{{ missing | length }} missing rates</strong> detected. Please upload rate data.</div>
+{% endif %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">SOFR (Overnight)</div><div class="kpi-value">5.35%</div><small class="text-muted">As of {{ current_date.strftime('%m/%d/%Y') }}</small></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">SOFR 1M</div><div class="kpi-value">5.32%</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">SOFR 3M</div><div class="kpi-value">5.28%</div></div></div>
+    <div class="col-md-3"><div class="kpi-card"><div class="kpi-label">Prime Rate</div><div class="kpi-value">8.50%</div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">SOFR History (30 Days)</div>
+            <div class="card-body"><canvas id="rateChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-upload me-2"></i>Upload Rates</div>
+            <div class="card-body">
+                <form action="{{ url_for('upload_rates') }}" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Rate File (CSV)</label>
+                        <input type="file" class="form-control" name="file" accept=".csv">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-upload me-1"></i>Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="card mt-4">
+    <div class="card-header">Recent Rates</div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr><th>Date</th><th>Index</th><th class="text-end">Rate</th><th>Source</th></tr></thead>
+            <tbody>
+                {% for rate in rates[:20] %}
+                <tr><td>{{ rate.RateDate | date }}</td><td>{{ rate.IndexName }}</td><td class="text-end">{{ (rate.Rate * 100) | round(2) }}%</td><td>{{ rate.Source }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('rateChart'), {
+    type: 'line',
+    data: {
+        labels: Array.from({length: 30}, (_, i) => `Day ${i+1}`),
+        datasets: [{ label: 'SOFR', data: Array.from({length: 30}, () => 5.3 + Math.random() * 0.1), borderColor: '#3b82f6', tension: 0.4 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false }}, scales: { y: { min: 5.2, max: 5.5 }}}
+});
+</script>
+{% endblock %}

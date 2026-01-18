@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Cash Forecast - {{ app_name }}{% endblock %}
+{% block page_title %}13-Week Cash Forecast{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Cash Forecast</li>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Projected Cash Balance</span>
+        <div class="btn-group btn-group-sm">
+            <button class="btn btn-outline-secondary active">Base Case</button>
+            <button class="btn btn-outline-secondary">Stress</button>
+            <button class="btn btn-outline-secondary">Upside</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <canvas id="forecastChart" style="height: 350px;"></canvas>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+new Chart(document.getElementById('forecastChart'), {
+    type: 'line',
+    data: {
+        labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5', 'Wk 6', 'Wk 7', 'Wk 8', 'Wk 9', 'Wk 10', 'Wk 11', 'Wk 12', 'Wk 13'],
+        datasets: [{
+            label: 'Projected Cash ($M)',
+            data: [38.2, 37.5, 36.8, 42.1, 41.5, 40.8, 40.2, 39.5, 45.2, 44.5, 43.8, 43.2, 42.5],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.4
+        }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false, min: 30 }}}
+});
+</script>
+{% endblock %}

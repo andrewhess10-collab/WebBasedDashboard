@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Waterfall Calculator - {{ app_name }}{% endblock %}
+{% block page_title %}Waterfall Calculator{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Waterfall</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Parameters</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Fund</label>
+                    <select class="form-select" id="fundSelect">
+                        {% for fund in funds %}
+                        <option value="{{ fund.FundID }}">{{ fund.FundName }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Waterfall Type</label>
+                    <select class="form-select" id="waterfallType">
+                        <option value="european">European (Whole Fund)</option>
+                        <option value="american">American (Deal-by-Deal)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Distribution Amount</label>
+                    <input type="number" class="form-control" id="distAmount" value="10000000">
+                </div>
+                <button class="btn btn-primary w-100" onclick="calculateWaterfall()">
+                    <i class="bi bi-calculator me-1"></i>Calculate
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Waterfall Results</div>
+            <div class="card-body">
+                <div id="waterfallResults" class="text-center text-muted py-5">
+                    <i class="bi bi-bar-chart-steps fs-1"></i>
+                    <p class="mt-2">Select parameters and click Calculate</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function calculateWaterfall() {
+    document.getElementById('waterfallResults').innerHTML = `
+        <div class="text-start">
+            <h6>Distribution Waterfall</h6>
+            <div class="progress mb-3" style="height: 30px;">
+                <div class="progress-bar bg-info" style="width: 40%;">Return of Capital - $4M</div>
+                <div class="progress-bar bg-primary" style="width: 32%;">Pref Return - $3.2M</div>
+                <div class="progress-bar bg-warning" style="width: 8%;">GP Catch-up - $800K</div>
+                <div class="progress-bar bg-success" style="width: 20%;">80/20 Split - $2M</div>
+            </div>
+            <table class="table table-sm">
+                <tr><td>LP Share</td><td class="text-end fw-bold">$8,400,000</td></tr>
+                <tr><td>GP Share (Carry)</td><td class="text-end fw-bold">$1,600,000</td></tr>
+            </table>
+        </div>
+    `;
+}
+</script>
+{% endblock %}

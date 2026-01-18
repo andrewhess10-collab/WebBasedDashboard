@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Concentration Analysis - {{ app_name }}{% endblock %}
+{% block page_title %}Portfolio Concentration{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Concentration</li>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">By Industry</div>
+            <div class="card-body"><canvas id="industryChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">By Borrower</div>
+            <div class="card-body"><canvas id="borrowerChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">By Sponsor</div>
+            <div class="card-body"><canvas id="sponsorChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">By Lien Position</div>
+            <div class="card-body"><canvas id="lienChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const chartConfig = (labels, data) => ({
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#8b5cf6', '#6b7280'] }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' }}}
+});
+new Chart(document.getElementById('industryChart'), chartConfig(['Technology', 'Healthcare', 'Manufacturing', 'Retail', 'Financial', 'Energy'], [25, 20, 15, 15, 15, 10]));
+new Chart(document.getElementById('borrowerChart'), chartConfig(['TechFlow', 'MediCore', 'SafeGuard', 'CloudScale', 'RetailMax', 'Others'], [18, 16, 16, 14, 12, 24]));
+new Chart(document.getElementById('sponsorChart'), chartConfig(['Vista', 'Welsh Carson', 'Blackstone', 'Apollo', 'Thoma Bravo', 'Others'], [20, 18, 15, 15, 12, 20]));
+new Chart(document.getElementById('lienChart'), chartConfig(['1st Lien', '2nd Lien', 'Mezzanine'], [85, 10, 5]));
+</script>
+{% endblock %}
