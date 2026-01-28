@@ -1,0 +1,70 @@
+<nav class="topbar" style="display:flex;gap:1rem;align-items:center">
+  <a href="/dashboard" class="{{ 'active' if request.path.startswith('/dashboard') or request.path=='/' else '' }}">Dashboard</a>
+  <a href="{{ url_for('trial_balance') }}">Trial Balance</a>
+  <a href="/ocr" class="{{ 'active' if request.path.startswith('/ocr') or request.path in ['/upload','/review'] else '' }}">OCR</a>
+  <a href="/cash" class="{{ 'active' if request.path.startswith('/cash') else '' }}">Cash</a>
+  <a href="/rates" class="{{ 'active' if request.path.startswith('/rates') else '' }}">Rates</a>
+  <a href="/securities" class="{{ 'active' if request.path.startswith('/securities') else '' }}">Securities</a>
+
+  <!-- Category tabs with dropdowns -->
+  <div class="dropdown">
+    <button class="dropbtn {{ 'active' if request.path.startswith('/performance') or request.path.startswith('/fees') else '' }}">Performance</button>
+    <div class="dropdown-content">
+      <a href="/performance">Investor Performance</a>
+      <a href="/fees">Mgmt Fee Schedule</a>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <button class="dropbtn {{ 'active' if request.path.startswith('/analytics') or request.path in ['/search','/scenarios','/consolidated','/exposure/tree'] else '' }}">Analytics</button>
+    <div class="dropdown-content">
+      <a href="/analytics/pivot">Pivot & Drill</a>
+      <a href="/reports/designer">Report Designer</a>
+      <a href="/search">Global Search</a>
+      <a href="/scenarios">Scenarios</a>
+      <a href="/consolidated">Consolidated</a>
+      <a href="/exposure/tree">Exposure Tree</a>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <button class="dropbtn {{ 'active' if request.path.startswith('/approvals') or request.path.startswith('/ops') or request.path.startswith('/dq') or request.path.startswith('/bank') or request.path.startswith('/intake') or request.path.startswith('/alerts') or request.path.startswith('/admin') else '' }}">Ops</button>
+    <div class="dropdown-content">
+      <a href="/approvals">Approvals</a>
+      <a href="/ops">Ops Center</a>
+      <a href="/dq/run">Data Quality</a>
+      <a href="/bank">Bank</a>
+      <a href="/intake/sftp">SFTP Intake</a>
+      <a href="/alerts/run">Run Alerts</a>
+      <a href="/admin/jobs">Jobs</a>
+      <a href="/admin/exports">Exports</a>
+      <a href="/admin/mirror">Reporting Mirror</a>
+      <a href="/admin/backup">Backup</a>
+      <a href="/admin/restore">Restore</a>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <button class="dropbtn {{ 'active' if request.path.startswith('/compliance') or request.path.startswith('/ir') or request.path.startswith('/close') or request.path.startswith('/sla') or request.path.startswith('/kb') else '' }}">Compliance & IR</button>
+    <div class="dropdown-content">
+      <a href="/compliance/exports">Compliance Exports</a>
+      <a href="/ir/queries">Investor Queries</a>
+      <a href="/close">Close Checklist</a>
+      <a href="/sla">SLA</a>
+      <a href="/kb">Knowledge Base</a>
+    </div>
+  </div>
+
+  <div class="dropdown">
+    <button class="dropbtn {{ 'active' if request.path.startswith('/reports') or request.path.startswith('/portal') else '' }}">Reports & Portal</button>
+    <div class="dropdown-content">
+      <a href="/reports/portfolio">Portfolio Snapshot</a>
+      <a href="/reports/investor_statement">Investor Statement</a>
+      <a href="/reports/management_pack">Management Pack</a>
+      <a href="/portal">Investor Portal</a>
+    </div>
+  </div>
+
+  <a href="/metrics" class="{{ 'active' if request.path.startswith('/metrics') else '' }}">Metrics</a>
+  <a href="/admin/guide" class="{{ 'active' if request.path.startswith('/admin/guide') else '' }}">Admin</a>
+</nav>

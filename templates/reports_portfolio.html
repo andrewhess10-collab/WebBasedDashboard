@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Snapshot · GLWebApp{% endblock %}
+{% block content %}
+<h1>Portfolio Snapshot</h1>
+<section class="panel">
+  <h2 style="margin:.25rem 0 .75rem 0;font-size:1rem">Top 10 Exposures (from OCR dry-run CSVs)</h2>
+  {% if top %}
+  <table>
+    <thead><tr><th>Borrower</th><th style="text-align:right">Exposure</th></tr></thead>
+    <tbody>
+      {% for r in top %}
+        <tr><td>{{ r["Borrower"] }}</td><td style="text-align:right">{{ "{:,.2f}".format(r["Exposure"]) }}</td></tr>
+      {% endfor %}
+      <tr><th>Total</th><th style="text-align:right">{{ "{:,.2f}".format(total) }}</th></tr>
+    </tbody>
+  </table>
+  {% else %}
+  <div style="color:#6b7280">No OCR dry-run CSVs found under logs/. Run a Dry Run to populate.</div>
+  {% endif %}
+</section>
+{% endblock %}

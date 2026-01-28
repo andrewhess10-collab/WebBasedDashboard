@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ page_title }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+  <!-- Top Navbar (Bootstrap) -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+    <div class="container">
+      <a class="navbar-brand" href="/dashboard">GLWebApp</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavTB" aria-controls="mainNavTB" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNavTB">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link active" href="{{ url_for('trial_balance') }}">Trial Balance</a></li>
+          <li class="nav-item"><a class="nav-link" href="/ocr">OCR</a></li>
+          <li class="nav-item"><a class="nav-link" href="/cash">Cash</a></li>
+          <li class="nav-item"><a class="nav-link" href="/rates">Rates</a></li>
+          <li class="nav-item"><a class="nav-link" href="/securities">Securities</a></li>
+
+          <!-- Performance -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="perfMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Performance</a>
+            <ul class="dropdown-menu" aria-labelledby="perfMenu">
+              <li><a class="dropdown-item" href="/performance">Investor Performance</a></li>
+              <li><a class="dropdown-item" href="/fees">Mgmt Fee Schedule</a></li>
+            </ul>
+          </li>
+
+          <!-- Analytics -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="analyticsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Analytics</a>
+            <ul class="dropdown-menu" aria-labelledby="analyticsMenu">
+              <li><a class="dropdown-item" href="/analytics/pivot">Pivot & Drill</a></li>
+              <li><a class="dropdown-item" href="/reports/designer">Report Designer</a></li>
+              <li><a class="dropdown-item" href="/search">Global Search</a></li>
+              <li><a class="dropdown-item" href="/scenarios">Scenarios</a></li>
+              <li><a class="dropdown-item" href="/consolidated">Consolidated</a></li>
+              <li><a class="dropdown-item" href="/exposure/tree">Exposure Tree</a></li>
+            </ul>
+          </li>
+
+          <!-- Ops -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="opsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Ops</a>
+            <ul class="dropdown-menu" aria-labelledby="opsMenu">
+              <li><a class="dropdown-item" href="/approvals">Approvals</a></li>
+              <li><a class="dropdown-item" href="/ops">Ops Center</a></li>
+              <li><a class="dropdown-item" href="/dq/run">Data Quality</a></li>
+              <li><a class="dropdown-item" href="/bank">Bank</a></li>
+              <li><a class="dropdown-item" href="/intake/sftp">SFTP Intake</a></li>
+              <li><a class="dropdown-item" href="/alerts/run">Run Alerts</a></li>
+              <li><a class="dropdown-item" href="/admin/jobs">Jobs</a></li>
+              <li><a class="dropdown-item" href="/admin/exports">Exports</a></li>
+              <li><a class="dropdown-item" href="/admin/mirror">Reporting Mirror</a></li>
+              <li><a class="dropdown-item" href="/admin/backup">Backup</a></li>
+              <li><a class="dropdown-item" href="/admin/restore">Restore</a></li>
+            </ul>
+          </li>
+
+          <!-- Compliance & IR -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="complMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Compliance & IR</a>
+            <ul class="dropdown-menu" aria-labelledby="complMenu">
+              <li><a class="dropdown-item" href="/compliance/exports">Compliance Exports</a></li>
+              <li><a class="dropdown-item" href="/ir/queries">Investor Queries</a></li>
+              <li><a class="dropdown-item" href="/close">Close Checklist</a></li>
+              <li><a class="dropdown-item" href="/sla">SLA</a></li>
+              <li><a class="dropdown-item" href="/kb">Knowledge Base</a></li>
+            </ul>
+          </li>
+
+          <!-- Reports & Portal -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="reportsMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Reports & Portal</a>
+            <ul class="dropdown-menu" aria-labelledby="reportsMenu">
+              <li><a class="dropdown-item" href="/reports/portfolio">Portfolio Snapshot</a></li>
+              <li><a class="dropdown-item" href="/reports/investor_statement">Investor Statement</a></li>
+              <li><a class="dropdown-item" href="/reports/management_pack">Management Pack</a></li>
+              <li><a class="dropdown-item" href="/portal">Investor Portal</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item"><a class="nav-link" href="/metrics">Metrics</a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin/guide">Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page content -->
+  <div class="container py-4">
+    <div class="row">
+      <!-- Right-aligned OCR button -->
+      <div class="d-flex justify-content-end mb-3">
+        <a href="{{ url_for('ocr.ocr_upload') }}" class="btn btn-warning">📄 OCR Agent Notice</a>
+      </div>
+
+      <!-- Filters -->
+      <div class="col-md-3">
+        <form method="get" action="{{ url_for('trial_balance') }}" class="bg-white p-3 rounded shadow-sm">
+          <h5 class="mb-3">Filters</h5>
+
+          <div class="mb-3">
+            <label for="view" class="form-label">View</label>
+            <select name="view" id="view" class="form-select">
+              <option value="all" {% if view == 'all' %}selected{% endif %}>Trial Balance</option>
+              <option value="balance_sheet" {% if view == 'balance_sheet' %}selected{% endif %}>Balance Sheet</option>
+              <option value="income_statement" {% if view == 'income_statement' %}selected{% endif %}>Income Statement</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input type="date" class="form-control" name="start_date" id="start_date" value="{{ start_date }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="end_date" class="form-label">End Date</label>
+            <input type="date" class="form-control" name="end_date" id="end_date" value="{{ end_date }}">
+          </div>
+
+          <div class="mb-3">
+            <label for="fund_no" class="form-label">Fund</label>
+            <select name="fund_no" id="fund_no" class="form-select">
+              {% for fund in fund_options %}
+                <option value="{{ fund.FundNo }}" {% if fund.FundNo|string == fund_no %}selected{% endif %}>{{ fund.FundName }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Apply</button>
+        </form>
+      </div>
+
+      <!-- Main content -->
+      <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="fw-bold">{{ page_title }}</h3>
+          <div>
+            <a href="{{ url_for('export', view=view, start_date=start_date, end_date=end_date, fund_no=fund_no) }}" class="btn btn-outline-primary">Export to Excel</a>
+            <a href="{{ url_for('journal_entry') }}" class="btn btn-success ms-2">+ Post Journal Entry</a>
+          </div>
+        </div>
+
+        {% if fund_name %}
+          <p><strong>Fund:</strong> {{ fund_name }}</p>
+        {% endif %}
+
+        {% if view in ['all', 'balance_sheet'] %}
+          <h5 class="mt-4">Assets</h5>
+          {% for category, accounts in assets_by_category.items() %}
+            <strong class="text-decoration-underline">{{ category }}</strong>
+            <ul class="list-unstyled ms-3">
+              {% for acct in accounts %}
+                <li class="d-flex justify-content-between">
+                  <a class="text-decoration-none text-primary" href="{{ url_for('account_detail', account_name=acct.AccountName, start_date=start_date, end_date=end_date, fund_no=fund_no) }}">
+                    {{ acct.AccountName }}
+                  </a>
+                  <span>{{ acct.Net }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+          <p class="fw-bold text-end">Total Assets: {{ asset_total }}</p>
+
+          <h5 class="mt-4">Liabilities</h5>
+          {% for category, accounts in liabilities_by_category.items() %}
+            <strong class="text-decoration-underline">{{ category }}</strong>
+            <ul class="list-unstyled ms-3">
+              {% for acct in accounts %}
+                <li class="d-flex justify-content-between">
+                  <a class="text-decoration-none text-primary" href="{{ url_for('account_detail', account_name=acct.AccountName, start_date=start_date, end_date=end_date, fund_no=fund_no) }}">
+                    {{ acct.AccountName }}
+                  </a>
+                  <span>{{ acct.Net }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+          <p class="fw-bold text-end">Total Liabilities: {{ liability_total }}</p>
+
+          <h5 class="mt-4">Net Assets</h5>
+          <p class="fw-bold text-end">{{ net_assets }}</p>
+        {% endif %}
+
+        {% if view in ['all', 'income_statement'] %}
+          <h5 class="mt-5">Income</h5>
+          {% for category, accounts in income_by_category.items() %}
+            <strong class="text-decoration-underline">{{ category }}</strong>
+            <ul class="list-unstyled ms-3">
+              {% for acct in accounts %}
+                <li class="d-flex justify-content-between">
+                  <a class="text-decoration-none text-primary" href="{{ url_for('account_detail', account_name=acct.AccountName, start_date=start_date, end_date=end_date, fund_no=fund_no) }}">
+                    {{ acct.AccountName }}
+                  </a>
+                  <span>{{ acct.Net }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+          <p class="fw-bold text-end">Total Income: {{ income_total }}</p>
+
+          <h5 class="mt-4">Expenses</h5>
+          {% for category, accounts in expenses_by_category.items() %}
+            <strong class="text-decoration-underline">{{ category }}</strong>
+            <ul class="list-unstyled ms-3">
+              {% for acct in accounts %}
+                <li class="d-flex justify-content-between">
+                  <a class="text-decoration-none text-primary" href="{{ url_for('account_detail', account_name=acct.AccountName, start_date=start_date, end_date=end_date, fund_no=fund_no) }}">
+                    {{ acct.AccountName }}
+                  </a>
+                  <span>{{ acct.Net }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+          <p class="fw-bold text-end">Total Expenses: {{ expense_total }}</p>
+
+          <h5 class="mt-4">Net Income</h5>
+          <p class="fw-bold text-end">{{ net_income }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS (for dropdowns/toggler) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+</body>
+</html>

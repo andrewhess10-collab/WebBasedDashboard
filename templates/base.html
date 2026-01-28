@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>{% block title %}GLWebApp{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+      body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f8f9fb;color:#111}
+      header{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e7eb;padding:.5rem 1rem;z-index:10}
+      nav a{margin-right:1rem;text-decoration:none;color:#0366d6}
+      nav a[aria-current="page"]{font-weight:600}
+      .container{max-width:1200px;margin:0 auto;padding:1rem}
+      .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.75rem}
+      .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem}
+      table{width:100%;border-collapse:collapse;background:#fff}
+      th,td{padding:.5rem;border-bottom:1px solid #eee;text-align:left}
+      .panel{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.75rem}
+      footer{color:#6b7280;font-size:.875rem;margin:2rem 0;text-align:center}
+.topbar a, .topbar .dropbtn {
+  text-decoration:none; color:#0366d6; padding:.25rem .5rem; border-radius:6px; border:0; background:none; cursor:pointer;
+}
+.topbar a.active, .topbar .dropbtn.active { font-weight:600; }
+.dropdown { position:relative; }
+.dropdown-content {
+  display:none; position:absolute; top:100%; left:0; min-width:220px;
+  background:#fff; border:1px solid #e5e7eb; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.08); padding:.25rem; z-index:100;
+}
+.dropdown-content a { display:block; padding:.4rem .6rem; color:#111; }
+.dropdown-content a:hover { background:#f3f4f6; }
+.dropdown:hover .dropdown-content,
+.dropdown:focus-within .dropdown-content { display:block; }
+
+    </style>
+  </head>
+  <body>
+    <header>
+      {% include "partials/navbar.html" %}
+    </header>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+    <footer>GLWebApp · <a href="/admin/guide">Admin Guide</a> · <a href="/metrics">Metrics</a></footer>
+  </body>
+</html>
